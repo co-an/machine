@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="theme-color" content="#2563eb">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="DocScan Pro">
+    <title>DocScan Pro - Gestion & Scan NFC Technique</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📡</text></svg>">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-light: #eff6ff;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --danger: #dc2626;
+            --danger-bg: #fee2e2;
+            --radius: 14px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            min-height: 100vh;
+            padding-bottom: 40px;
+        }
+
+        /* Header */
+        header {
+            background-color: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            gap: 10px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand h1 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        /* Responsive Main Layout */
+        .app-layout {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 16px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 1024px) {
+            .app-layout {
+                padding: 24px;
+                grid-template-columns: 400px 1fr;
+                align-items: start;
+                gap: 24px;
+            }
+            .sidebar-col {
+                position: sticky;
+                top: 84px;
+            }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        /* Buttons */
+        .btn {
+            background-color: var(--primary);
+            color: #ffffff;
+            border: none;
+            min-height: 44px;
+            padding: 10px 16px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.15s, transform 0.1s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn:hover { background-color: var(--primary-dark); }
+        .btn:active { transform: scale(0.98); }
+        .btn-full { width: 100%; }
+
+        .btn-outline {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            color: var(--text);
+            min-height: 40px;
+            padding: 8px 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: background 0.15s;
+            text-decoration: none;
+        }
+
+        .btn-outline:hover { background: #f8fafc; }
+
+        .btn-danger {
+            background: var(--danger-bg);
+            color: var(--danger);
+            border: 1px solid #fecaca;
+            min-height: 40px;
+            padding: 8px 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-danger:hover { background: #fecaca; }
+
+        /* NFC Scan Zone */
+        .scan-box { text-align: center; }
+
+        .nfc-circle {
+            width: 68px;
+            height: 68px;
+            background: var(--primary-light);
+            color: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+            font-size: 30px;
+        }
+
+        .scanning .nfc-circle {
+            background: var(--primary);
+            color: #ffffff;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.5); }
+            70% { box-shadow: 0 0 0 18px rgba(37, 99, 235, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+        }
+
+        .status-banner {
+            margin-top: 12px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            background: #f8fafc;
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            display: none;
+        }
+
+        .status-banner.visible { display: block; }
+
+        /* Search & Filters */
+        .search-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        input[type="text"], select {
+            width: 100%;
+            min-height: 44px;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.95rem;
+            color: var(--text);
+            background: #ffffff;
+            outline: none;
+        }
+
+        input[type="text"]:focus, select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        /* Quick Equipment List */
+        .equip-list {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+            max-height: 360px;
+            overflow-y: auto;
+        }
+
+        @media (min-width: 600px) and (max-width: 1023px) {
+            .equip-list { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        .equip-item {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #ffffff;
+            cursor: pointer;
+            text-align: left;
+            transition: border-color 0.15s, background 0.15s;
+        }
+
+        .equip-item:hover {
+            border-color: var(--primary);
+            background: #f8fafc;
+        }
+
+        .equip-item.active {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .equip-item-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tag-pill {
+            font-family: monospace;
+            font-weight: 700;
+            font-size: 0.8rem;
+            background: #e2e8f0;
+            color: #1e293b;
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
+        /* Status & Category Badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .cat-badge {
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+
+        .st-operationnel { background: #dcfce7; color: #166534; }
+        .st-controle { background: #ffedd5; color: #9a3412; }
+        .st-maintenance { background: #dbeafe; color: #1e40af; }
+        .st-piece { background: #fef9c3; color: #854d0e; }
+        .st-panne { background: #fee2e2; color: #991b1b; }
+        .st-hors-service { background: #f1f5f9; color: #475569; }
+
+        /* Main Datasheet Card */
+        .doc-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .doc-header {
+            padding: 20px;
+            background: #f8fafc;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .doc-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .doc-title-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .doc-title-row h2 {
+            font-size: 1.35rem;
+            font-weight: 700;
+        }
+
+        .doc-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .doc-meta {
+            margin-top: 6px;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border);
+            overflow-x: auto;
+            background: #ffffff;
+        }
+
+        .tab {
+            flex: 1;
+            min-width: 115px;
+            padding: 14px 12px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            white-space: nowrap;
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab-panel {
+            padding: 20px;
+            display: none;
+        }
+
+        .tab-panel.active { display: block; }
+
+        /* Specs Grid */
+        .spec-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        @media (min-width: 540px) {
+            .spec-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (min-width: 1180px) {
+            .spec-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        .spec-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            padding: 12px 14px;
+            border-radius: 10px;
+        }
+
+        .spec-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: var(--text-muted);
+        }
+
+        .spec-val {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-top: 3px;
+        }
+
+        /* Documents List */
+        .file-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .file-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .pdf-badge {
+            width: 42px;
+            height: 42px;
+            background: #fee2e2;
+            color: #dc2626;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+        }
+
+        /* Maintenance Timeline */
+        .timeline-item {
+            padding-left: 16px;
+            border-left: 3px solid var(--primary);
+            margin-bottom: 16px;
+        }
+
+        .timeline-date {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .timeline-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-top: 2px;
+        }
+
+        /* NFC Encoder Panel */
+        .nfc-encode-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .code-preview {
+            background: #0f172a;
+            color: #e2e8f0;
+            font-family: monospace;
+            font-size: 0.85rem;
+            padding: 12px;
+            border-radius: 8px;
+            word-break: break-all;
+            margin: 10px 0;
+        }
+
+        /* Forms */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
+        @media (min-width: 640px) {
+            .form-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text);
+        }
+
+        .spec-edit-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 8px;
+            margin-bottom: 8px;
+            align-items: center;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 48px 20px;
+            color: var(--text-muted);
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="brand">
+        <span style="font-size: 1.5rem;">📡</span>
+        <h1>DocScan Pro</h1>
+    </div>
+    <div class="header-actions">
+        <button type="button" class="btn-outline" onclick="exportDatabaseJSON()" title="Sauvegarder la base sur un fichier">📤 Exporter JSON</button>
+        <label class="btn-outline" style="cursor: pointer;" title="Charger une sauvegarde JSON">
+            📥 Importer JSON
+            <input type="file" id="importJsonInput" accept=".json,application/json" style="display: none;" onchange="importDatabaseJSON(event)">
+        </label>
+        <button type="button" class="btn" onclick="openCreateForm()">+ Nouvel équipement</button>
+    </div>
+</header>
+
+<main class="app-layout">
+    <!-- COLONNE GAUCHE : SCAN, RECHERCHE & PARC -->
+    <aside class="sidebar-col">
+        <section class="card scan-box" id="scanBox">
+            <div class="nfc-circle">📲</div>
+            <h2 style="font-size: 1.15rem; margin-bottom: 6px;">Scanner une puce NFC</h2>
+            <p style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 16px;">
+                Approchez votre téléphone de la puce de l'appareil pour afficher sa documentation.
+            </p>
+            <button type="button" class="btn btn-full" onclick="startNFCScan()">Démarrer le scan NFC</button>
+            <div class="status-banner" id="nfcStatus"></div>
+        </section>
+
+        <section class="card">
+            <h3 style="font-size: 1rem; margin-bottom: 12px;">Parc & Accès rapide</h3>
+            <div class="search-row">
+                <input type="text" id="searchInput" placeholder="Rechercher par ID, nom, lieu..." oninput="renderEquipmentList()">
+            </div>
+            <div style="margin-bottom: 12px;">
+                <select id="filterCategory" onchange="renderEquipmentList()">
+                    <option value="">Toutes les catégories</option>
+                    <option value="Électrique">Électrique</option>
+                    <option value="Hydraulique">Hydraulique</option>
+                    <option value="CVC / Climatisation">CVC / Climatisation</option>
+                    <option value="Mécanique">Mécanique</option>
+                    <option value="Automatisme">Automatisme</option>
+                    <option value="Sécurité Incendie">Sécurité Incendie</option>
+                    <option value="Pneumatique">Pneumatique</option>
+                </select>
+            </div>
+            <div class="equip-list" id="equipList"></div>
+        </section>
+    </aside>
+
+    <!-- COLONNE DROITE : FICHE TECHNIQUE / ÉDITION / CRÉATION -->
+    <section id="mainContent">
+        <!-- État initial vide -->
+        <div class="card empty-state" id="emptyState">
+            <div style="font-size: 2.5rem; margin-bottom: 12px;">📋</div>
+            <h2 style="color: var(--text); margin-bottom: 8px;">Sélectionnez ou scannez un équipement</h2>
+            <p>Scannez une puce NFC, choisissez un appareil dans la liste ou cliquez sur <strong>+ Nouvel équipement</strong>.</p>
+        </div>
+
+        <!-- Vue Fiche Technique -->
+        <div class="doc-card hidden" id="datasheetCard">
+            <div class="doc-header">
+                <div class="doc-badges">
+                    <span class="tag-pill" id="viewTag">TAG-001</span>
+                    <span class="badge cat-badge" id="viewCategory">Hydraulique</span>
+                    <span class="badge st-operationnel" id="viewStatus">Opérationnel</span>
+                </div>
+                <div class="doc-title-row">
+                    <div>
+                        <h2 id="viewName">Nom de l'équipement</h2>
+                        <div class="doc-meta" id="viewMeta">Localisation • N° Série</div>
+                    </div>
+                    <div class="doc-actions">
+                        <button type="button" class="btn-outline" onclick="openEditForm()">✏️ Modifier</button>
+                        <button type="button" class="btn-danger" onclick="deleteCurrentEquipment()">🗑️ Supprimer</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tabs">
+                <div class="tab active" onclick="switchTab('specs', this)">Caractéristiques</div>
+                <div class="tab" onclick="switchTab('docs', this)">Documents</div>
+                <div class="tab" onclick="switchTab('history', this)">Maintenance</div>
+                <div class="tab" onclick="switchTab('nfc', this)">Encoder Puce NFC</div>
+            </div>
+
+            <!-- Onglet 1 : Caractéristiques -->
+            <div class="tab-panel active" id="panel-specs">
+                <div class="spec-grid" id="viewSpecs"></div>
+            </div>
+
+            <!-- Onglet 2 : Documents -->
+            <div class="tab-panel" id="panel-docs">
+                <div id="viewDocs"></div>
+                <div style="margin-top: 16px; padding-top: 16px; border-top: 1px dashed var(--border);">
+                    <h4 style="font-size: 0.9rem; margin-bottom: 10px;">Ajouter un document à cette fiche</h4>
+                    <div class="form-grid" style="margin-bottom: 10px;">
+                        <input type="text" id="newDocTitle" placeholder="Titre du document (ex: Schéma électrique)">
+                        <input type="text" id="newDocUrl" placeholder="Lien URL (ex: docs/schema.pdf)">
+                    </div>
+                    <button type="button" class="btn-outline" onclick="addDocumentToCurrent()">+ Ajouter le document</button>
+                </div>
+            </div>
+
+            <!-- Onglet 3 : Maintenance -->
+            <div class="tab-panel" id="panel-history">
+                <div id="viewHistory"></div>
+                <div style="margin-top: 16px; padding-top: 16px; border-top: 1px dashed var(--border);">
+                    <h4 style="font-size: 0.9rem; margin-bottom: 10px;">Enregistrer une intervention</h4>
+                    <div class="form-grid" style="margin-bottom: 10px;">
+                        <input type="text" id="newHistTitle" placeholder="Description de l'intervention">
+                        <input type="text" id="newHistTech" placeholder="Nom du technicien">
+                    </div>
+                    <button type="button" class="btn-outline" onclick="addHistoryToCurrent()">+ Ajouter au journal</button>
+                </div>
+            </div>
+
+            <!-- Onglet 4 : Encodeur Puce NFC -->
+            <div class="tab-panel" id="panel-nfc">
+                <div class="nfc-encode-box">
+                    <h3 style="font-size: 1rem; margin-bottom: 6px;">1. Lien direct GitHub Pages vers cette fiche (Recommandé)</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-muted);">
+                        Écrivez cette URL sur votre puce NFC (via l'application <em>NFC Tools</em> ou directement ci-dessous). Le scan ouvrira automatiquement cette fiche.
+                    </p>
+                    <div class="code-preview" id="nfcDirectUrl"></div>
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                        <button type="button" class="btn-outline" onclick="copyText('nfcDirectUrl')">📋 Copier l'URL</button>
+                        <button type="button" class="btn" onclick="writeNFCTag('url')">📲 Écrire l'URL sur la puce NFC</button>
+                    </div>
+                </div>
+
+                <div class="nfc-encode-box">
+                    <h3 style="font-size: 1rem; margin-bottom: 6px;">2. Identifiant brut NDEF</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-muted);">
+                        Code texte brut à enregistrer sur la puce pour une lecture directe depuis le bouton « Démarrer le scan NFC ».
+                    </p>
+                    <div class="code-preview" id="nfcRawId"></div>
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                        <button type="button" class="btn-outline" onclick="copyText('nfcRawId')">📋 Copier l'ID</button>
+                        <button type="button" class="btn-outline" onclick="writeNFCTag('text')">📲 Écrire l'ID texte sur la puce</button>
+                    </div>
+                </div>
+                <div class="status-banner" id="nfcWriteStatus"></div>
+            </div>
+        </div>
+
+        <!-- Formulaire Création / Édition -->
+        <div class="card hidden" id="formCard">
+            <h2 id="formHeading" style="margin-bottom: 16px;">Nouvel équipement</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="fieldTag">Identifiant Puce / Tag *</label>
+                    <input type="text" id="fieldTag" placeholder="Ex: TAG-004">
+                </div>
+                <div class="form-group">
+                    <label for="fieldName">Nom de l'équipement *</label>
+                    <input type="text" id="fieldName" placeholder="Ex: Compresseur Atlas Copco">
+                </div>
+                <div class="form-group">
+                    <label for="fieldCategory">Catégorie technique</label>
+                    <select id="fieldCategory">
+                        <option value="Électrique">Électrique</option>
+                        <option value="Hydraulique">Hydraulique</option>
+                        <option value="CVC / Climatisation">CVC / Climatisation</option>
+                        <option value="Mécanique">Mécanique</option>
+                        <option value="Automatisme">Automatisme</option>
+                        <option value="Sécurité Incendie">Sécurité Incendie</option>
+                        <option value="Pneumatique">Pneumatique</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="fieldStatus">Statut opérationnel</label>
+                    <select id="fieldStatus">
+                        <option value="Opérationnel">Opérationnel</option>
+                        <option value="Contrôle requis">Contrôle requis</option>
+                        <option value="En maintenance">En maintenance</option>
+                        <option value="En attente de pièce">En attente de pièce</option>
+                        <option value="En panne">En panne</option>
+                        <option value="Hors service">Hors service</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="fieldLocation">Localisation / Zone</label>
+                    <input type="text" id="fieldLocation" placeholder="Ex: Atelier B • Ligne 1">
+                </div>
+                <div class="form-group">
+                    <label for="fieldSerial">Numéro de série</label>
+                    <input type="text" id="fieldSerial" placeholder="Ex: SN-2026-8841">
+                </div>
+            </div>
+
+            <div style="margin-bottom: 16px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <label style="font-weight: 600; font-size: 0.9rem;">Caractéristiques techniques</label>
+                    <button type="button" class="btn-outline" onclick="addSpecRow()">+ Ajouter une ligne</button>
+                </div>
+                <div id="specEditorRows"></div>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end;">
+                <button type="button" class="btn-outline" onclick="cancelForm()">Annuler</button>
+                <button type="button" class="btn" onclick="saveEquipmentForm()">💾 Enregistrer la fiche</button>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script>
+    const STORAGE_KEY = "docscan_pro_database_v1";
+
+    const defaultDatabase = {
+        "TAG-001": {
+            name: "Pompe Hydraulique Grundfos CR-15",
+            category: "Hydraulique",
+            status: "Opérationnel",
+            location: "Atelier Nord • Ligne 2",
+            serial: "SN-884920-FR",
+            specs: [
+                { label: "Puissance", value: "5.5 kW" },
+                { label: "Tension", value: "400V Triphasé" },
+                { label: "Débit nominal", value: "17 m³/h" },
+                { label: "Pression Max", value: "16 bars" },
+                { label: "Indice IP", value: "IP55" }
+            ],
+            docs: [
+                { title: "Manuel d'installation et d'entretien", url: "#" },
+                { title: "Schéma électrique de raccordement", url: "#" }
+            ],
+            history: [
+                { date: "10/11/2026", title: "Remplacement garniture mécanique", tech: "M. Dupont" },
+                { date: "12/05/2026", title: "Contrôle vibratoire et alignement", tech: "S. Martin" }
+            ]
+        },
+        "TAG-002": {
+            name: "Armoire Électrique Générale TGBT-04",
+            category: "Électrique",
+            status: "Contrôle requis",
+            location: "Local Technique • Sous-sol",
+            serial: "SN-440192-EL",
+            specs: [
+                { label: "Intensité Nominale", value: "250 A" },
+                { label: "Régime de neutre", value: "TN-S" },
+                { label: "Tension", value: "230 / 400 V" },
+                { label: "Protection tête", value: "Disjoncteur NSX250" }
+            ],
+            docs: [
+                { title: "Schéma unifilaire complet", url: "#" }
+            ],
+            history: [
+                { date: "02/10/2026", title: "Thermographie infrarouge annuelle", tech: "Bureau Veritas" }
+            ]
+        },
+        "TAG-003": {
+            name: "Centrale Traitement d'Air CTA-01",
+            category: "CVC / Climatisation",
+            status: "En maintenance",
+            location: "Toiture Terrasse • Bloc B",
+            serial: "SN-992011-CV",
+            specs: [
+                { label: "Débit d'air", value: "12 000 m³/h" },
+                { label: "Filtration", value: "G4 + F7" },
+                { label: "Fluide frigorigène", value: "R410A (4.5 kg)" }
+            ],
+            docs: [
+                { title: "Notice de régulation automate", url: "#" }
+            ],
+            history: [
+                { date: "15/12/2026", title: "Remplacement filtres F7", tech: "L. Bernard" }
+            ]
+        }
+    };
+
+    let database = loadDatabase();
+    let currentTag = null;
+    let editingTag = null;
+
+    function loadDatabase() {
+        try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                if (parsed && typeof parsed === "object" && Object.keys(parsed).length > 0) {
+                    return parsed;
+                }
+            }
+        } catch (e) {
+            console.warn("Lecture localStorage impossible :", e);
+        }
+        return JSON.parse(JSON.stringify(defaultDatabase));
+    }
+
+    function persistDatabase() {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(database));
+        } catch (e) {
+            console.warn("Sauvegarde localStorage impossible :", e);
+        }
+    }
+
+    // Export / Import JSON pour synchronisation GitHub & Multi-appareils
+    function exportDatabaseJSON() {
+        const dataStr = JSON.stringify(database, null, 2);
+        const blob = new Blob([dataStr], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "equipements-docscan.json";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+
+    function importDatabaseJSON(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const imported = JSON.parse(e.target.result);
+                if (imported && typeof imported === "object" && !Array.isArray(imported)) {
+                    database = imported;
+                    persistDatabase();
+                    renderEquipmentList();
+                    const firstTag = Object.keys(database)[0];
+                    if (firstTag) selectEquipment(firstTag);
+                    alert("✅ Base d'équipements importée avec succès (" + Object.keys(database).length + " fiches).");
+                } else {
+                    alert("❌ Format de fichier JSON invalide.");
+                }
+            } catch (err) {
+                alert("❌ Erreur lors de la lecture du fichier JSON : " + err.message);
+            }
+            event.target.value = "";
+        };
+        reader.readAsText(file);
+    }
+
+    function getStatusClass(status) {
+        switch (status) {
+            case "Opérationnel": return "st-operationnel";
+            case "Contrôle requis": return "st-controle";
+            case "En maintenance": return "st-maintenance";
+            case "En attente de pièce": return "st-piece";
+            case "En panne": return "st-panne";
+            default: return "st-hors-service";
+        }
+    }
+
+    function escapeHTML(str) {
+        return String(str || "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+    }
+
+    function renderEquipmentList() {
+        const listEl = document.getElementById("equipList");
+        const query = document.getElementById("searchInput").value.trim().toLowerCase();
+        const catFilter = document.getElementById("filterCategory").value;
+
+        const tags = Object.keys(database).filter(tag => {
+            const item = database[tag];
+            const matchesCat = !catFilter || item.category === catFilter;
+            const matchesText = !query ||
+                tag.toLowerCase().includes(query) ||
+                item.name.toLowerCase().includes(query) ||
+                (item.location && item.location.toLowerCase().includes(query));
+            return matchesCat && matchesText;
+        });
+
+        if (tags.length === 0) {
+            listEl.innerHTML = `<div style="padding:16px; text-align:center; color:var(--text-muted); font-size:0.875rem;">Aucun équipement trouvé.</div>`;
+            return;
+        }
+
+        listEl.innerHTML = tags.map(tag => {
+            const item = database[tag];
+            const isActive = tag === currentTag ? "active" : "";
+            return `
+                <button type="button" class="equip-item ${isActive}" onclick="selectEquipment('${escapeHTML(tag)}')">
+                    <div class="equip-item-top">
+                        <span class="tag-pill">${escapeHTML(tag)}</span>
+                        <span class="badge ${getStatusClass(item.status)}">${escapeHTML(item.status)}</span>
+                    </div>
+                    <div style="font-weight: 600; font-size: 0.92rem; color: var(--text);">${escapeHTML(item.name)}</div>
+                    <div style="font-size: 0.78rem; color: var(--text-muted);">${escapeHTML(item.category)} • ${escapeHTML(item.location || "Non localisé")}</div>
+                </button>
+            `;
+        }).join("");
+    }
+
+    function selectEquipment(tag) {
+        const normalized = tag.trim().toUpperCase();
+        const item = database[normalized];
+        if (!item) return;
+
+        currentTag = normalized;
+        editingTag = null;
+
+        document.getElementById("emptyState").classList.add("hidden");
+        document.getElementById("formCard").classList.add("hidden");
+        document.getElementById("datasheetCard").classList.remove("hidden");
+
+        document.getElementById("viewTag").textContent = normalized;
+        document.getElementById("viewCategory").textContent = item.category || "Général";
+        const statusEl = document.getElementById("viewStatus");
+        statusEl.textContent = item.status || "Opérationnel";
+        statusEl.className = "badge " + getStatusClass(item.status);
+
+        document.getElementById("viewName").textContent = item.name;
+        document.getElementById("viewMeta").textContent = `${item.location || "Emplacement non défini"} • N° Série : ${item.serial || "N/A"}`;
+
+        // Specs
+        const specsEl = document.getElementById("viewSpecs");
+        if (item.specs && item.specs.length > 0) {
+            specsEl.innerHTML = item.specs.map(s => `
+                <div class="spec-box">
+                    <div class="spec-label">${escapeHTML(s.label)}</div>
+                    <div class="spec-val">${escapeHTML(s.value)}</div>
+                </div>
+            `).join("");
+        } else {
+            specsEl.innerHTML = `<p style="color:var(--text-muted); font-size:0.9rem;">Aucune caractéristique renseignée.</p>`;
+        }
+
+        // Docs
+        const docsEl = document.getElementById("viewDocs");
+        if (item.docs && item.docs.length > 0) {
+            docsEl.innerHTML = item.docs.map((d, idx) => `
+                <div class="file-row">
+                    <div class="file-left">
+                        <div class="pdf-badge">DOC</div>
+                        <div>
+                            <div style="font-weight: 600; font-size: 0.92rem;">${escapeHTML(d.title)}</div>
+                            <div style="font-size: 0.78rem; color: var(--text-muted); word-break: break-all;">${escapeHTML(d.url)}</div>
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:6px;">
+                        <a href="${escapeHTML(d.url)}" target="_blank" rel="noopener" class="btn-outline">Ouvrir</a>
+                        <button type="button" class="btn-danger" onclick="removeDocument(${idx})">✕</button>
+                    </div>
+                </div>
+            `).join("");
+        } else {
+            docsEl.innerHTML = `<p style="color:var(--text-muted); font-size:0.9rem;">Aucun document attaché.</p>`;
+        }
+
+        // History
+        const histEl = document.getElementById("viewHistory");
+        if (item.history && item.history.length > 0) {
+            histEl.innerHTML = item.history.map(h => `
+                <div class="timeline-item">
+                    <div class="timeline-date">${escapeHTML(h.date)} • Technicien : ${escapeHTML(h.tech)}</div>
+                    <div class="timeline-title">${escapeHTML(h.title)}</div>
+                </div>
+            `).join("");
+        } else {
+            histEl.innerHTML = `<p style="color:var(--text-muted); font-size:0.9rem;">Aucune opération enregistrée.</p>`;
+        }
+
+        // NFC Encoding Info
+        const baseUrl = window.location.href.split("?")[0].split("#")[0];
+        document.getElementById("nfcDirectUrl").textContent = `${baseUrl}?tag=${encodeURIComponent(normalized)}`;
+        document.getElementById("nfcRawId").textContent = normalized;
+        document.getElementById("nfcWriteStatus").classList.remove("visible");
+
+        renderEquipmentList();
+    }
+
+    function switchTab(panelName, tabEl) {
+        document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        tabEl.classList.add("active");
+        document.getElementById("panel-" + panelName).classList.add("active");
+    }
+
+    // Create & Edit Forms
+    function openCreateForm() {
+        editingTag = null;
+        document.getElementById("formHeading").textContent = "Nouvel équipement";
+        document.getElementById("fieldTag").value = "TAG-00" + (Object.keys(database).length + 1);
+        document.getElementById("fieldName").value = "";
+        document.getElementById("fieldCategory").value = "Électrique";
+        document.getElementById("fieldStatus").value = "Opérationnel";
+        document.getElementById("fieldLocation").value = "";
+        document.getElementById("fieldSerial").value = "";
+
+        const editor = document.getElementById("specEditorRows");
+        editor.innerHTML = "";
+        addSpecRow("Puissance", "");
+        addSpecRow("Tension", "");
+
+        document.getElementById("emptyState").classList.add("hidden");
+        document.getElementById("datasheetCard").classList.add("hidden");
+        document.getElementById("formCard").classList.remove("hidden");
+    }
+
+    function openEditForm() {
+        if (!currentTag || !database[currentTag]) return;
+        editingTag = currentTag;
+        const item = database[currentTag];
+
+        document.getElementById("formHeading").textContent = "Modifier l'équipement";
+        document.getElementById("fieldTag").value = currentTag;
+        document.getElementById("fieldName").value = item.name;
+        document.getElementById("fieldCategory").value = item.category || "Électrique";
+        document.getElementById("fieldStatus").value = item.status || "Opérationnel";
+        document.getElementById("fieldLocation").value = item.location || "";
+        document.getElementById("fieldSerial").value = item.serial || "";
+
+        const editor = document.getElementById("specEditorRows");
+        editor.innerHTML = "";
+        if (item.specs && item.specs.length > 0) {
+            item.specs.forEach(s => addSpecRow(s.label, s.value));
+        } else {
+            addSpecRow("", "");
+        }
+
+        document.getElementById("datasheetCard").classList.add("hidden");
+        document.getElementById("formCard").classList.remove("hidden");
+    }
+
+    function addSpecRow(label = "", value = "") {
+        const editor = document.getElementById("specEditorRows");
+        const row = document.createElement("div");
+        row.className = "spec-edit-row";
+        row.innerHTML = `
+            <input type="text" class="spec-in-label" placeholder="Paramètre (ex: Pression)" value="${escapeHTML(label)}">
+            <input type="text" class="spec-in-val" placeholder="Valeur (ex: 10 bars)" value="${escapeHTML(value)}">
+            <button type="button" class="btn-danger" onclick="this.parentElement.remove()" title="Supprimer">✕</button>
+        `;
+        editor.appendChild(row);
+    }
+
+    function saveEquipmentForm() {
+        const newTag = document.getElementById("fieldTag").value.trim().toUpperCase();
+        const name = document.getElementById("fieldName").value.trim();
+
+        if (!newTag || !name) {
+            alert("Veuillez renseigner au minimum l'identifiant du tag et le nom de l'équipement.");
+            return;
+        }
+
+        if (newTag !== editingTag && database[newTag]) {
+            alert("Cet identifiant de puce (" + newTag + ") existe déjà. Choisissez un autre identifiant.");
+            return;
+        }
+
+        const specs = [];
+        document.querySelectorAll("#specEditorRows .spec-edit-row").forEach(row => {
+            const l = row.querySelector(".spec-in-label").value.trim();
+            const v = row.querySelector(".spec-in-val").value.trim();
+            if (l || v) {
+                specs.push({ label: l || "Info", value: v || "-" });
+            }
+        });
+
+        const existing = editingTag ? database[editingTag] : { docs: [], history: [] };
+
+        if (editingTag && editingTag !== newTag) {
+            delete database[editingTag];
+        }
+
+        database[newTag] = {
+            name: name,
+            category: document.getElementById("fieldCategory").value,
+            status: document.getElementById("fieldStatus").value,
+            location: document.getElementById("fieldLocation").value.trim(),
+            serial: document.getElementById("fieldSerial").value.trim(),
+            specs: specs,
+            docs: existing.docs || [],
+            history: existing.history || []
+        };
+
+        persistDatabase();
+        selectEquipment(newTag);
+    }
+
+    function cancelForm() {
+        document.getElementById("formCard").classList.add("hidden");
+        if (currentTag && database[currentTag]) {
+            document.getElementById("datasheetCard").classList.remove("hidden");
+        } else {
+            document.getElementById("emptyState").classList.remove("hidden");
+        }
+    }
+
+    function deleteCurrentEquipment() {
+        if (!currentTag) return;
+        if (!confirm(`Supprimer définitivement la fiche "${database[currentTag].name}" (${currentTag}) ?`)) return;
+
+        delete database[currentTag];
+        persistDatabase();
+        currentTag = null;
+
+        document.getElementById("datasheetCard").classList.add("hidden");
+        document.getElementById("emptyState").classList.remove("hidden");
+        renderEquipmentList();
+    }
+
+    // Documents & History helpers
+    function addDocumentToCurrent() {
+        if (!currentTag) return;
+        const title = document.getElementById("newDocTitle").value.trim();
+        const url = document.getElementById("newDocUrl").value.trim();
+        if (!title) return;
+
+        database[currentTag].docs.push({ title, url: url || "#" });
+        document.getElementById("newDocTitle").value = "";
+        document.getElementById("newDocUrl").value = "";
+        persistDatabase();
+        selectEquipment(currentTag);
+    }
+
+    function removeDocument(index) {
+        if (!currentTag) return;
+        database[currentTag].docs.splice(index, 1);
+        persistDatabase();
+        selectEquipment(currentTag);
+    }
+
+    function addHistoryToCurrent() {
+        if (!currentTag) return;
+        const title = document.getElementById("newHistTitle").value.trim();
+        const tech = document.getElementById("newHistTech").value.trim() || "Technicien";
+        if (!title) return;
+
+        const today = new Date().toLocaleDateString("fr-FR");
+        database[currentTag].history.unshift({ date: today, title, tech });
+        document.getElementById("newHistTitle").value = "";
+        document.getElementById("newHistTech").value = "";
+        persistDatabase();
+        selectEquipment(currentTag);
+    }
+
+    // Web NFC Reader & Writer
+    function showBanner(elId, msg) {
+        const el = document.getElementById(elId);
+        el.textContent = msg;
+        el.classList.add("visible");
+    }
+
+    async function startNFCScan() {
+        const scanBox = document.getElementById("scanBox");
+
+        if (!("NDEFReader" in window)) {
+            showBanner("nfcStatus", "⚠️ Web NFC non disponible sur ce navigateur (nécessite Chrome sur Android en HTTPS via GitHub Pages). Utilisez la liste ci-dessous sur PC/iOS.");
+            return;
+        }
+
+        try {
+            const ndef = new NDEFReader();
+            await ndef.scan();
+            scanBox.classList.add("scanning");
+            showBanner("nfcStatus", "📡 Approchez la puce NFC au dos de votre téléphone...");
+
+            ndef.onreading = event => {
+                scanBox.classList.remove("scanning");
+                const decoder = new TextDecoder();
+                let foundId = event.serialNumber || "";
+
+                for (const record of event.message.records) {
+                    if (record.recordType === "text" || record.recordType === "url") {
+                        const decoded = decoder.decode(record.data);
+                        if (decoded.includes("tag=")) {
+                            const urlParams = new URLSearchParams(decoded.split("?")[1]);
+                            if (urlParams.get("tag")) foundId = urlParams.get("tag");
+                        } else {
+                            foundId = decoded;
+                        }
+                    }
+                }
+
+                const cleanId = foundId.trim().toUpperCase();
+                if (database[cleanId]) {
+                    showBanner("nfcStatus", "✅ Puce reconnue : " + cleanId);
+                    selectEquipment(cleanId);
+                } else {
+                    showBanner("nfcStatus", "❓ Puce détectée (" + cleanId + "), mais aucune fiche associée. Créez-la avec + Nouvel équipement.");
+                }
+            };
+        } catch (err) {
+            scanBox.classList.remove("scanning");
+            showBanner("nfcStatus", "❌ Erreur NFC : " + err.message);
+        }
+    }
+
+    async function writeNFCTag(mode) {
+        if (!currentTag) return;
+        if (!("NDEFReader" in window)) {
+            showBanner("nfcWriteStatus", "⚠️ Écriture directe non supportée sur ce navigateur. Copiez l'URL ci-dessus et utilisez l'application mobile NFC Tools.");
+            return;
+        }
+
+        const payload = mode === "url"
+            ? document.getElementById("nfcDirectUrl").textContent
+            : currentTag;
+
+        try {
+            const ndef = new NDEFReader();
+            showBanner("nfcWriteStatus", "📡 Approchez la puce NFC vierge pour lancer l'écriture...");
+            await ndef.write(
+                mode === "url"
+                    ? { records: [{ recordType: "url", data: payload }] }
+                    : payload
+            );
+            showBanner("nfcWriteStatus", "✅ Puce programmée avec succès (" + payload + ") !");
+        } catch (err) {
+            showBanner("nfcWriteStatus", "❌ Échec de l'écriture NFC : " + err.message);
+        }
+    }
+
+    function copyText(elementId) {
+        const text = document.getElementById(elementId).textContent;
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(text).then(() => {
+                showBanner("nfcWriteStatus", "✅ Copié dans le presse-papiers : " + text);
+            });
+        }
+    }
+
+    // Initialization: URL Parameter (?tag=...) + Optional external JSON file on GitHub
+    window.addEventListener("DOMContentLoaded", async () => {
+        // Si un fichier equipements.json est placé à côté de index.html sur GitHub, on le charge si localStorage est vide
+        if (!localStorage.getItem(STORAGE_KEY)) {
+            try {
+                const resp = await fetch("./equipements.json");
+                if (resp.ok) {
+                    const remoteData = await resp.json();
+                    if (remoteData && typeof remoteData === "object" && Object.keys(remoteData).length > 0) {
+                        database = remoteData;
+                        persistDatabase();
+                    }
+                }
+            } catch (e) {
+                // Fichier optionnel absent, utilisation des données par défaut
+            }
+        }
+
+        renderEquipmentList();
+        const params = new URLSearchParams(window.location.search);
+        const tagFromUrl = params.get("tag");
+        if (tagFromUrl && database[tagFromUrl.trim().toUpperCase()]) {
+            selectEquipment(tagFromUrl.trim().toUpperCase());
+        } else {
+            const firstTag = Object.keys(database)[0];
+            if (firstTag) selectEquipment(firstTag);
+        }
+    });
+</script>
+
+</body>
+</html>
